@@ -123,8 +123,21 @@ onMounted(() => {
         :inert="i >= data.length ? true : undefined"
         class="lg:main-grid h-full snap-center"
       >
-        <div class="col-start-2 h-full grid items-center a-fi blur-sm [animation-delay:100ms]">
-          <nx-hero :data="entry" heading-level="h2"></nx-hero>
+        <div
+          class="col-start-2 h-full grid items-center"
+          :class="{
+            'perspective-[32vw]': i === 0,
+            'a-fi blur-sm [animation-delay:100ms]': i !== 0,
+          }"
+        >
+          <nx-hero
+            :data="entry"
+            heading-level="h2"
+            :class="{
+              'a-ti blur-sm transform-[rotate3d(1,0,0,9deg)] [animation-delay:100ms]':
+                i === 0,
+            }"
+          ></nx-hero>
         </div>
       </div>
     </div>

@@ -11,7 +11,13 @@ defineProps<{
     class="fixed inset-x-0 bottom-contain px-contain lg:main-grid z-raised pointer-events-none"
   >
     <div class="col-start-2 h-full">
-      <div class="inline-block origin-top" :class="{ 'd-fade-out': !isActive }">
+      <div
+        class="inline-block origin-top"
+        :class="{
+          'a-fi blur-sm [animation-delay:100ms]': isActive,
+          'd-fade-out': !isActive,
+        }"
+      >
         <p
           class="text-[0.625rem] sm:text-xs lg:text-sm w-[30ch] text-fg-secondary transition-clr"
         >
