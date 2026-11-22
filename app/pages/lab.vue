@@ -8,6 +8,7 @@ const LAST_ANIMATED_COPY = MAIN_COPY + 1;
 
 // Stay below the sentinel's resting top (--spacing-contain, 48px at lg) or it hides on entry.
 const NAV_TIME_FADE_OFFSET = 40;
+const REVEAL_ROOT_MARGIN = '0px 0px -2%';
 
 const page = await queryCollection('pages').path('/lab').first();
 const hostElement = ref(null);
@@ -24,6 +25,24 @@ let lastScroll = 0;
 let smoother;
 let resizeObserver;
 let topObserver;
+let revealObserver;
+
+/* Reveal state is shared per link across the loop copies, so jumping
+   between identical copies doesn't replay the transition. */
+const isRevealReady = ref(false);
+const revealedIndexes = shallowRef(new Set());
+const visibleItems = new Set();
+
+const updateRevealedItems = (entries) => {
+  entries.forEach(({ target, isIntersecting }) => {
+    if (isIntersecting) visibleItems.add(target);
+    else visibleItems.delete(target);
+  });
+
+  revealedIndexes.value = new Set(
+    [...visibleItems].map((item) => Number(item.dataset.revealIndex))
+  );
+};
 
 // Touch devices scroll natively through a single copy, without looping.
 const { isTouchDevice } = useTouchDevice();
@@ -114,6 +133,15 @@ onMounted(() => {
   );
   topObserver.observe(topSentinel.value);
 
+  revealObserver = new IntersectionObserver(updateRevealedItems, {
+    root: scrollContainer.value,
+    rootMargin: REVEAL_ROOT_MARGIN,
+  });
+  scrollContainer.value
+    .querySelectorAll('[data-reveal-index]')
+    .forEach((item) => revealObserver.observe(item));
+  isRevealReady.value = true;
+
   const [firstList] = lists.value;
   smoother = ScrollSmoother.get();
   if (!firstList || !smoother) return;
@@ -133,6 +161,8 @@ onBeforeUnmount(() => {
   window.removeEventListener('scroll', wrapScroll);
   resizeObserver?.disconnect();
   topObserver?.disconnect();
+  revealObserver?.disconnect();
+  visibleItems.clear();
   isNavTimeHidden.value = false;
   smoother = undefined;
 });
@@ -162,12 +192,14 @@ usePageColor(() => page.color);
           ></div>
           <h1 class="sr-only">{{ page.title }}</h1>
 
-          <div class="a-fi blur-lg">
-            <p
-              class="pb-12 text-fg-secondary text-lg md:text-2xl text-pretty max-w-[54ch]"
-            >
-              {{ page.meta.descriptionLong }}
-            </p>
+          <div class="perspective-[32vw]">
+            <div class="a-ti blur-lg transform-[rotate3d(1,0,0,9deg)]">
+              <p
+                class="pb-12 text-fg-secondary text-lg md:text-2xl text-pretty max-w-[54ch]"
+              >
+                {{ page.meta.descriptionLong }}
+              </p>
+            </div>
           </div>
 
           <ul
@@ -176,10 +208,15 @@ usePageColor(() => page.color);
             ref="lists"
             :aria-hidden="copy !== MAIN_COPY || undefined"
           >
-            <li v-for="(item, index) in page.links" :key="item.url">
+            <li
+              v-for="(item, index) in page.links"
+              :key="item.url"
+              class="perspective-[32vw]"
+            >
               <div
+                class="perspective-[32vw]"
                 :class="{
-                  'a-ti [transform:translateX(32px)] blur-sm':
+                  'a-ti blur-sm transform-[rotate3d(1,0,0,9deg)]':
                     copy <= LAST_ANIMATED_COPY,
                 }"
                 :style="
@@ -188,23 +225,32 @@ usePageColor(() => page.color);
                   }
                 "
               >
-                <a
-                  :href="item.url"
-                  :tabindex="copy === MAIN_COPY ? undefined : -1"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="group inline-block py-6 lg:py-10"
-                  ><div
-                    class="text-[calc(2.8vw+1.5rem)] font-bold leading-none transition duration-700 group-hover:text-fg-secondary"
-                  >
-                    {{ item.label }}
-                  </div>
-                  <div
-                    class="mt-2 md:mt-3 text-xs font-mono text-fg-secondary text-pretty max-w-prose"
-                  >
-                    {{ item.description }}
-                  </div></a
+                <div
+                  class="blur-xs transform-[rotate3d(1,0,0,9deg)]"
+                  :class="{
+                    reveal: isRevealReady,
+                    'is-active': revealedIndexes.has(index),
+                  }"
+                  :data-reveal-index="index"
                 >
+                  <a
+                    :href="item.url"
+                    :tabindex="copy === MAIN_COPY ? undefined : -1"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="group inline-block py-6 lg:py-10"
+                    ><div
+                      class="text-[calc(2.8vw+1.5rem)] font-bold leading-none transition duration-700 group-hover:text-fg-secondary"
+                    >
+                      {{ item.label }}
+                    </div>
+                    <div
+                      class="mt-2 md:mt-3 text-xs font-mono text-fg-secondary text-pretty max-w-prose"
+                    >
+                      {{ item.description }}
+                    </div></a
+                  >
+                </div>
               </div>
             </li>
           </ul>
