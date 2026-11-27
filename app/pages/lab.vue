@@ -184,8 +184,7 @@ usePageColor(() => page.color);
       class="fixed inset-0 p-contain overflow-x-hidden overflow-y-auto no-scrollbar"
       @wheel.passive="onWheel"
     >
-      <!-- Start on a 3D layer so ScrollSmoother's first transform doesn't make Safari flicker. -->
-      <div ref="smoothContent" class="lg:main-grid transform-gpu">
+      <div ref="smoothContent" class="lg:main-grid">
         <div
           class="relative pt-[calc(3vw+6rem)] pb-16 col-start-2"
           data-project-scroll-content
@@ -199,19 +198,15 @@ usePageColor(() => page.color);
 
           <div class="perspective-[32vw]">
             <div
-              class="perspective-[32vw] a-ti blur-lg transform-[rotate3d(1,0,0,9deg)]"
+              ref="introReveal"
+              class="reveal blur-lg transform-[rotate3d(1,0,0,9deg)]"
+              :class="{ 'is-active': isIntroRevealed }"
             >
-              <div
-                ref="introReveal"
-                class="blur-xs transform-[rotate3d(1,0,0,9deg)]"
-                :class="{ reveal: isRevealReady, 'is-active': isIntroRevealed }"
+              <p
+                class="pb-12 text-fg-secondary text-lg md:text-2xl text-pretty max-w-[54ch]"
               >
-                <p
-                  class="pb-12 text-fg-secondary text-lg md:text-2xl text-pretty max-w-[54ch]"
-                >
-                  {{ page.meta.descriptionLong }}
-                </p>
-              </div>
+                {{ page.meta.descriptionLong }}
+              </p>
             </div>
           </div>
 
@@ -239,7 +234,7 @@ usePageColor(() => page.color);
                 "
               >
                 <div
-                  class="blur-xs transform-[rotate3d(1,0,0,9deg)]"
+                  class="transform-[rotate3d(1,0,0,9deg)]"
                   :class="{
                     reveal: isRevealReady,
                     'is-active': revealedIndexes.has(index),
