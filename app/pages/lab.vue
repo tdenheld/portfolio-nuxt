@@ -32,10 +32,13 @@ let revealObserver;
 const isRevealReady = ref(false);
 const revealedIndexes = shallowRef(new Set());
 const visibleItems = new Set();
+const introReveal = ref(null);
+const isIntroRevealed = ref(false);
 
 const updateRevealedItems = (entries) => {
   entries.forEach(({ target, isIntersecting }) => {
-    if (isIntersecting) visibleItems.add(target);
+    if (target === introReveal.value) isIntroRevealed.value = isIntersecting;
+    else if (isIntersecting) visibleItems.add(target);
     else visibleItems.delete(target);
   });
 
@@ -137,6 +140,7 @@ onMounted(() => {
     root: scrollContainer.value,
     rootMargin: REVEAL_ROOT_MARGIN,
   });
+  revealObserver.observe(introReveal.value);
   scrollContainer.value
     .querySelectorAll('[data-reveal-index]')
     .forEach((item) => revealObserver.observe(item));
@@ -180,7 +184,8 @@ usePageColor(() => page.color);
       class="fixed inset-0 p-contain overflow-x-hidden overflow-y-auto no-scrollbar"
       @wheel.passive="onWheel"
     >
-      <div ref="smoothContent" class="lg:main-grid">
+      <!-- Start on a 3D layer so ScrollSmoother's first transform doesn't make Safari flicker. -->
+      <div ref="smoothContent" class="lg:main-grid transform-gpu">
         <div
           class="relative pt-[calc(3vw+6rem)] pb-16 col-start-2"
           data-project-scroll-content
@@ -193,12 +198,20 @@ usePageColor(() => page.color);
           <h1 class="sr-only">{{ page.title }}</h1>
 
           <div class="perspective-[32vw]">
-            <div class="a-ti blur-lg transform-[rotate3d(1,0,0,9deg)]">
-              <p
-                class="pb-12 text-fg-secondary text-lg md:text-2xl text-pretty max-w-[54ch]"
+            <div
+              class="perspective-[32vw] a-ti blur-lg transform-[rotate3d(1,0,0,9deg)]"
+            >
+              <div
+                ref="introReveal"
+                class="blur-xs transform-[rotate3d(1,0,0,9deg)]"
+                :class="{ reveal: isRevealReady, 'is-active': isIntroRevealed }"
               >
-                {{ page.meta.descriptionLong }}
-              </p>
+                <p
+                  class="pb-12 text-fg-secondary text-lg md:text-2xl text-pretty max-w-[54ch]"
+                >
+                  {{ page.meta.descriptionLong }}
+                </p>
+              </div>
             </div>
           </div>
 

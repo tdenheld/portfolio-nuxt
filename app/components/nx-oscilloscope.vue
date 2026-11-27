@@ -35,9 +35,12 @@ const createWaveAnimation = () => {
 
   if (loopProgress) return;
 
+  // The host redirects to a trailing slash, so a reload lands on e.g. /lab/.
+  const normalizePath = (path = '') => path.replace(/(.)\/+$/, '$1');
+  const routePath = normalizePath(route.path);
   const scrollContainer = Array.from(
     document.querySelectorAll<HTMLElement>('[data-project-scroller]')
-  ).find((element) => element.dataset.projectScroller === route.path);
+  ).find((element) => normalizePath(element.dataset.projectScroller) === routePath);
   const scrollContent = scrollContainer?.querySelector<HTMLElement>(
     '[data-project-scroll-content]'
   );
