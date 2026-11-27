@@ -8,7 +8,8 @@ const LAST_ANIMATED_COPY = MAIN_COPY + 1;
 
 // Stay below the sentinel's resting top (--spacing-contain, 48px at lg) or it hides on entry.
 const NAV_TIME_FADE_OFFSET = 40;
-const REVEAL_ROOT_MARGIN = '0px 0px -2%';
+const REVEAL_ROOT_MARGIN = '0px 0px -5%';
+const HIDE_ROOT_MARGIN = '10% 0px';
 
 const page = await queryCollection('pages').path('/lab').first();
 const hostElement = ref(null);
@@ -26,25 +27,45 @@ let smoother;
 let resizeObserver;
 let topObserver;
 let revealObserver;
+let hideObserver;
 
 /* Reveal state is shared per link across the loop copies, so jumping
    between identical copies doesn't replay the transition. */
 const isRevealReady = ref(false);
 const revealedIndexes = shallowRef(new Set());
-const visibleItems = new Set();
+const revealedItems = new Set();
 const introReveal = ref(null);
 const isIntroRevealed = ref(false);
 
-const updateRevealedItems = (entries) => {
-  entries.forEach(({ target, isIntersecting }) => {
-    if (target === introReveal.value) isIntroRevealed.value = isIntersecting;
-    else if (isIntersecting) visibleItems.add(target);
-    else visibleItems.delete(target);
-  });
-
+const syncRevealedIndexes = () => {
   revealedIndexes.value = new Set(
-    [...visibleItems].map((item) => Number(item.dataset.revealIndex))
+    [...revealedItems].map((item) => Number(item.dataset.revealIndex))
   );
+};
+
+// Reveal once past the trigger line…
+const revealItems = (entries) => {
+  entries.forEach(({ target, isIntersecting }) => {
+    if (!isIntersecting) return;
+    if (target === introReveal.value) isIntroRevealed.value = true;
+    else revealedItems.add(target);
+  });
+  syncRevealedIndexes();
+};
+
+/* …but only reset once fully out of view, so nothing vanishes on screen and each
+   entry starts from zero. A copy entering while its link is revealed (a loop jump) stays revealed. */
+const hideItems = (entries) => {
+  entries.forEach(({ target, isIntersecting }) => {
+    if (target === introReveal.value) {
+      if (!isIntersecting) isIntroRevealed.value = false;
+    } else if (!isIntersecting) {
+      revealedItems.delete(target);
+    } else if (revealedIndexes.value.has(Number(target.dataset.revealIndex))) {
+      revealedItems.add(target);
+    }
+  });
+  syncRevealedIndexes();
 };
 
 // Touch devices scroll natively through a single copy, without looping.
@@ -136,14 +157,21 @@ onMounted(() => {
   );
   topObserver.observe(topSentinel.value);
 
-  revealObserver = new IntersectionObserver(updateRevealedItems, {
-    root: scrollContainer.value,
+  // The viewport, unlike the scroller, includes its padding, where items stay visible.
+  revealObserver = new IntersectionObserver(revealItems, {
     rootMargin: REVEAL_ROOT_MARGIN,
   });
-  revealObserver.observe(introReveal.value);
-  scrollContainer.value
-    .querySelectorAll('[data-reveal-index]')
-    .forEach((item) => revealObserver.observe(item));
+  // Safari reports positions in the smoothed scroller late, so reset with some slack.
+  hideObserver = new IntersectionObserver(hideItems, {
+    rootMargin: HIDE_ROOT_MARGIN,
+  });
+  [
+    introReveal.value,
+    ...scrollContainer.value.querySelectorAll('[data-reveal-index]'),
+  ].forEach((item) => {
+    revealObserver.observe(item);
+    hideObserver.observe(item);
+  });
   isRevealReady.value = true;
 
   const [firstList] = lists.value;
@@ -166,7 +194,8 @@ onBeforeUnmount(() => {
   resizeObserver?.disconnect();
   topObserver?.disconnect();
   revealObserver?.disconnect();
-  visibleItems.clear();
+  hideObserver?.disconnect();
+  revealedItems.clear();
   isNavTimeHidden.value = false;
   smoother = undefined;
 });
@@ -199,7 +228,7 @@ usePageColor(() => page.color);
           <div class="perspective-[32vw]">
             <div
               ref="introReveal"
-              class="reveal blur-lg transform-[rotate3d(1,0,0,9deg)]"
+              class="reveal not-[.is-active]:transition-none blur-lg transform-[rotate3d(1,0,0,9deg)]"
               :class="{ 'is-active': isIntroRevealed }"
             >
               <p
@@ -234,7 +263,7 @@ usePageColor(() => page.color);
                 "
               >
                 <div
-                  class="transform-[rotate3d(1,0,0,9deg)]"
+                  class="not-[.is-active]:transition-none transform-[rotate3d(1,0,0,12deg)]"
                   :class="{
                     reveal: isRevealReady,
                     'is-active': revealedIndexes.has(index),
