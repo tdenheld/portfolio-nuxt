@@ -28,8 +28,9 @@ const PORT = 4178;
 const VIEWPORT = { width: 1440, height: 756 };
 const SCALE = 1;
 const QUALITY = 82;
-// Waits for the preloader, the reveal animations and a few lines of the home terminal.
-const CAPTURE_DELAY = 6000;
+// Waits for the preloader, the reveal animations, a few lines of the home terminal and
+// the boot of the /projects terminal.
+const CAPTURE_DELAY = 8000;
 const CONCURRENCY = 3;
 
 const MIME_TYPES = {

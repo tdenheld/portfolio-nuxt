@@ -5,7 +5,7 @@ nav:
   - name: About
     url: /about
   - name: Work
-    url: /
+    url: /projects
   - name: Lab
     url: /lab
 ---

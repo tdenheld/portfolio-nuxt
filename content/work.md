@@ -2,11 +2,11 @@
 title: Selected Work
 color:
   fg:
-    primary: "#31302e"
-    secondary: "#31302e"
-    tertiary: "#31302e"
+    primary: "#5ef38c"
+    secondary: "#a5e8b9"
+    tertiary: "#a5e8b9"
   bg:
-    primary: "#a59f94"
-    secondary: "#e7ded6"
-    tertiary: "#e6e1d3"
+    primary: "#000000"
+    secondary: "#341438"
+    tertiary: "#254b2f"
 ---
