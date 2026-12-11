@@ -52,11 +52,11 @@ useHead({
     },
     {
       property: 'og:image:width',
-      content: '2400',
+      content: '1440',
     },
     {
       property: 'og:image:height',
-      content: '1260',
+      content: '756',
     },
     {
       property: 'og:image:alt',

@@ -24,9 +24,9 @@ const PUBLIC_DIR = ['dist', '.output/public']
 const OG_DIR = PUBLIC_DIR && join(PUBLIC_DIR, 'og');
 const PORT = 4178;
 
-// 1200×630 is the Open Graph ratio; rendered at 2× for sharp previews.
-const VIEWPORT = { width: 1200, height: 630 };
-const SCALE = 2;
+// Open Graph ratio (1.91:1) at a desktop width.
+const VIEWPORT = { width: 1440, height: 756 };
+const SCALE = 1;
 const QUALITY = 82;
 // Waits for the preloader, the reveal animations and a few lines of the home terminal.
 const CAPTURE_DELAY = 6000;
