@@ -91,7 +91,7 @@ onBeforeUnmount(() => {
     :aria-label="project.title"
     :tabindex="state === 'generate' ? undefined : -1"
     data-work-card
-    class="relative block shrink-0 w-[clamp(16rem,18vw,21rem)] touch-manipulation transition duration-500 cursor-pointer"
+    class="relative block shrink-0 w-[clamp(16rem,19vw,22rem)] touch-manipulation transition duration-500 cursor-pointer"
     :class="{
       'pointer-events-none': state !== 'generate',
       'opacity-0 translate-y-2 blur-sm': state === 'hidden',
@@ -127,13 +127,19 @@ onBeforeUnmount(() => {
       >
     </div>
 
-    <div aria-hidden="true" class="mt-3 lg:mt-4 min-h-[6.75rem]">
-      <h2 class="mt-1 font-display text-xl lg:text-2xl leading-[1.15] font-[350]">
-        {{ title }}
+    <!-- The final text sits invisibly underneath to set the height, so the card
+         doesn't grow while the title and description animate in. -->
+    <div aria-hidden="true" class="mt-3 lg:mt-4">
+      <h2 class="grid font-display text-xl lg:text-2xl leading-[1.15] font-[350]">
+        <span class="invisible col-start-1 row-start-1">{{ project.title }}</span>
+        <span class="col-start-1 row-start-1">{{ title }}</span>
       </h2>
 
-      <p class="mt-1 text-xs text-fg-secondary/70 leading-normal line-clamp-2">
-        {{ description }}
+      <p class="mt-1 grid text-xs text-fg-secondary/70 leading-normal">
+        <span class="invisible col-start-1 row-start-1 line-clamp-2">{{
+          project.descriptionShort
+        }}</span>
+        <span class="col-start-1 row-start-1 line-clamp-2">{{ description }}</span>
       </p>
     </div>
   </nuxt-link>

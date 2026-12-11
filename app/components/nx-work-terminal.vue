@@ -20,7 +20,6 @@ const LOG_LINES = 5;
 
 const refresh = useState('refresh');
 const hasBooted = useState('workBooted', () => false);
-const { isTouchDevice } = useTouchDevice();
 
 const lines = ref<Line[]>([]);
 const cardStates = ref<WorkCardState[]>(props.projects.map(() => 'hidden'));
@@ -35,8 +34,6 @@ let lineId = 0;
 let speed = SPEED;
 let timer: ReturnType<typeof setTimeout> | undefined;
 let disposed = false;
-let wheelFrame: number | undefined;
-let wheelTarget = 0;
 
 const random = (min: number, max: number) => min + Math.random() * (max - min);
 const asciiBar = (value: number) => {
@@ -130,20 +127,14 @@ const updateScroll = () => {
 
   const max = element.scrollWidth - element.clientWidth;
   canPrev.value = element.scrollLeft > 2;
-  canNext.value = element.scrollLeft < max - 2;
+  canNext.value = Math.ceil(element.scrollLeft) < max - 2;
 };
 
-const stopWheel = () => {
-  if (wheelFrame) cancelAnimationFrame(wheelFrame);
-  wheelFrame = undefined;
-};
-
-const go = (direction: 1 | -1) => {
+const go = (direction: 1 | -1, count = 1) => {
   const element = scroller.value;
   const cards = getCards();
   if (!element || !cards.length) return;
 
-  stopWheel();
   const max = element.scrollWidth - element.clientWidth;
   const offset = element.scrollLeft;
   // Cards near the end can't scroll further than the end of the row; a stop just
@@ -152,40 +143,34 @@ const go = (direction: 1 | -1) => {
     const stop = card.offsetLeft - cards[0]!.offsetLeft;
     return max - stop < card.offsetWidth / 4 ? max : Math.min(max, stop);
   });
+  // The row may rest a few pixels off a stop, so start from the closest one.
+  const current = stops.reduce(
+    (closest, stop, index) =>
+      Math.abs(stop - offset) < Math.abs(stops[closest]! - offset) ? index : closest,
+    0
+  );
   const target =
-    direction === 1
-      ? stops.find((stop) => stop > offset + 2)
-      : stops.findLast((stop) => stop < offset - 2);
+    stops[Math.min(stops.length - 1, Math.max(0, current + direction * count))]!;
 
-  if (target !== undefined) element.scrollTo({ left: target, behavior: 'smooth' });
+  if (Math.abs(target - offset) > 2)
+    element.scrollTo({ left: target, behavior: 'smooth' });
 };
 
-// A mouse wheel scrolls the row sideways, eased so wheel steps don't jump.
-const onWheel = (event: WheelEvent) => {
+// The number of cards that fit completely in the view, so the buttons page through them.
+const getVisibleCount = () => {
   const element = scroller.value;
-  if (!element || isTouchDevice.value) return;
-  if (Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+  const [first, second] = getCards();
+  if (!element || !first || !second) return 1;
 
-  const max = element.scrollWidth - element.clientWidth;
-  if (max <= 0) return;
+  const step = second.offsetLeft - first.offsetLeft;
+  const gap = step - first.offsetWidth;
+  const width =
+    element.clientWidth - parseFloat(getComputedStyle(element).paddingLeft);
 
-  event.preventDefault();
-  if (!wheelFrame) wheelTarget = element.scrollLeft;
-  wheelTarget = Math.min(max, Math.max(0, wheelTarget + event.deltaY));
-
-  const step = () => {
-    const distance = wheelTarget - element.scrollLeft;
-    if (Math.abs(distance) < 0.5) {
-      element.scrollLeft = wheelTarget;
-      wheelFrame = undefined;
-      return;
-    }
-    element.scrollLeft += distance * 0.18;
-    wheelFrame = requestAnimationFrame(step);
-  };
-
-  if (!wheelFrame) wheelFrame = requestAnimationFrame(step);
+  return Math.max(1, Math.floor((width + gap) / step));
 };
+
+const page = (direction: 1 | -1) => go(direction, getVisibleCount());
 
 const onKeydown = (event: KeyboardEvent) => {
   if (event.key === 'ArrowRight') go(1);
@@ -212,7 +197,6 @@ onMounted(() => {
 onUnmounted(() => {
   disposed = true;
   clearTimeout(timer);
-  stopWheel();
   window.removeEventListener('resize', updateScroll);
 });
 </script>
@@ -220,9 +204,7 @@ onUnmounted(() => {
 <template>
   <div>
     <div class="flex items-baseline justify-end key mb-3 lg:mb-4">
-      <p class="text-fg-secondary/60 normal-case tracking-wider">
-        ~/tibor/projects
-      </p>
+      <p class="text-fg-secondary/60 normal-case tracking-wider">~/tibor/projects</p>
     </div>
 
     <div
@@ -252,14 +234,9 @@ onUnmounted(() => {
         role="region"
         aria-label="Projects"
         tabindex="0"
-        class="work-scroller flex gap-3 lg:gap-4 overflow-x-auto no-scrollbar px-3 pt-3 pb-1 md:px-4 md:pt-3"
-        :class="{
-          'snap-x snap-mandatory scroll-px-4 md:scroll-px-6': isTouchDevice,
-          'is-start': !canPrev,
-          'is-end': !canNext,
-        }"
+        class="flex gap-3 lg:gap-4 overflow-x-auto overflow-y-hidden no-scrollbar snap-x snap-mandatory pl-3 pt-3 pb-1 scroll-pl-3 md:pl-4 md:pt-3 md:scroll-pl-4"
         @scroll="updateScroll"
-        @wheel="onWheel"
+        @scrollend="updateScroll"
         @keydown="onKeydown"
       >
         <nx-work-card
@@ -271,9 +248,13 @@ onUnmounted(() => {
           :instant="isInstant"
           class="snap-start"
         ></nx-work-card>
+
+        <!-- Not every browser keeps end padding in a scrolling flex row; the gap
+             before this spacer leaves the same space after the last card instead. -->
+        <div class="shrink-0 w-px -ml-px" aria-hidden="true"></div>
       </div>
 
-      <div class="flex gap-2 px-3 pb-3 md:px-4 md:pb-4 pt-2">
+      <div class="flex mt-4 md:mt-6 gap-2 px-3 pb-3 md:px-4 md:pb-4 pt-2">
         <button
           v-for="direction in [-1, 1] as const"
           :key="direction"
@@ -281,7 +262,7 @@ onUnmounted(() => {
           class="grid place-content-center size-8 rounded-md border border-fg-secondary/25 font-mono text-[10px] md:text-xs text-fg-primary transition duration-500 hover:bg-fg-primary hover:text-bg-primary hover:border-fg-primary disabled:opacity-30 disabled:pointer-events-none"
           :aria-label="direction === 1 ? 'Next project' : 'Previous project'"
           :disabled="!isReady || (direction === 1 ? !canNext : !canPrev)"
-          @click="go(direction)"
+          @click="page(direction)"
         >
           <svg-chevron
             aria-hidden="true"
@@ -295,42 +276,6 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-/* Registered so the edge fades can transition. */
-@property --work-fade-start {
-  syntax: '<number>';
-  inherits: false;
-  initial-value: 0;
-}
-
-@property --work-fade-end {
-  syntax: '<number>';
-  inherits: false;
-  initial-value: 0;
-}
-
-.work-scroller {
-  --work-fade-start: 1;
-  --work-fade-end: 1;
-  mask-image: linear-gradient(
-    to right,
-    rgb(0 0 0 / calc(1 - var(--work-fade-start))),
-    black 7%,
-    black 85%,
-    rgb(0 0 0 / calc(1 - var(--work-fade-end)))
-  );
-  transition:
-    --work-fade-start 500ms ease,
-    --work-fade-end 500ms ease;
-}
-
-.work-scroller.is-start {
-  --work-fade-start: 0;
-}
-
-.work-scroller.is-end {
-  --work-fade-end: 0;
-}
-
 .work-cursor {
   animation: work-blink 1s steps(1) infinite;
 }
