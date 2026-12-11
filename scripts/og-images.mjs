@@ -7,15 +7,21 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  statSync,
   writeFileSync,
 } from 'node:fs';
 import { createServer } from 'node:http';
-import { extname, join, normalize } from 'node:path';
+import { dirname, extname, join, normalize } from 'node:path';
 import { chromium } from '@playwright/test';
 
 const ROOT = process.cwd();
-const PUBLIC_DIR = join(ROOT, '.output/public');
-const OG_DIR = join(PUBLIC_DIR, 'og');
+// Netlify builds to dist (netlify-static preset), local builds to .output/public.
+const PUBLIC_DIR = ['dist', '.output/public']
+  .map((directory) => join(ROOT, directory, '200.html'))
+  .filter((shellPath) => existsSync(shellPath))
+  .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)
+  .map((shellPath) => dirname(shellPath))[0];
+const OG_DIR = PUBLIC_DIR && join(PUBLIC_DIR, 'og');
 const PORT = 4178;
 
 // 1200×630 is the Open Graph ratio; rendered at 2× for sharp previews.
@@ -106,9 +112,10 @@ const capture = async (context, route) => {
 };
 
 const run = async () => {
-  const shellPath = join(PUBLIC_DIR, '200.html');
-  if (!existsSync(shellPath)) {
-    throw new Error('No .output/public/200.html found. Run `nuxt generate` first.');
+  if (!PUBLIC_DIR) {
+    throw new Error(
+      'No 200.html in dist or .output/public. Run `nuxt generate` first.'
+    );
   }
 
   const routes = [...getPageRoutes(), ...getProjectRoutes()];
@@ -116,7 +123,7 @@ const run = async () => {
   mkdirSync(OG_DIR, { recursive: true });
   installChromium();
 
-  const server = await startServer(readFileSync(shellPath));
+  const server = await startServer(readFileSync(join(PUBLIC_DIR, '200.html')));
   const browser = await chromium.launch();
   const context = await browser.newContext({
     viewport: VIEWPORT,
@@ -138,7 +145,7 @@ const run = async () => {
     server.close();
   }
 
-  console.log(`[og] wrote ${routes.length} images`);
+  console.log(`[og] wrote ${routes.length} images to ${OG_DIR}`);
 };
 
 run().catch((error) => {
