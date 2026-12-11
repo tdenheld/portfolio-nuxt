@@ -19,10 +19,9 @@ defineProps<{
         }"
       >
         <p
-          class="text-[0.625rem] sm:text-xs lg:text-sm w-[30ch] text-fg-secondary transition-clr"
-        >
-          {{ page?.description }}
-        </p>
+          class="text-[0.625rem] sm:text-xs lg:text-sm w-[30ch] text-fg-secondary transition-clr text-pretty"
+          v-html="page?.description"
+        ></p>
       </div>
     </div>
   </div>

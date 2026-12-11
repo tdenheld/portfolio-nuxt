@@ -16,10 +16,19 @@ const fromHome = useState('fromHome');
       <div
         class="absolute inset-0 transition-opacity duration-1500 opacity-0"
         :class="{
-          'opacity-100': index === 0 || pdp,
+          'opacity-100': pdp,
         }"
       >
         <nx-oscilloscope :pdp="pdp"></nx-oscilloscope>
+      </div>
+
+      <div
+        class="absolute inset-0 transition-opacity duration-1500 opacity-0"
+        :class="{
+          'opacity-100': index === 0 && !pdp,
+        }"
+      >
+        <nx-terminal :active="index === 0 && !pdp"></nx-terminal>
       </div>
 
       <template v-if="fromHome">

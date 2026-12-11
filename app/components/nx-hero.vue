@@ -117,7 +117,7 @@ onBeforeUnmount(() => {
           :is="headingLevel || 'h2'"
           class="mt-1 font-semibold text-[calc(24px+4.5vw)] leading-[1.1] font-display max-w-[18ch]"
         >
-          {{ data.title }}
+          <span v-html="data.title"></span>
         </component>
       </div>
     </div>
