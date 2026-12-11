@@ -82,10 +82,10 @@ const boot = async () => {
   await wait((refresh.value ? START_DELAY : 150) * speed);
 
   await typeCommand('tibor work --list --render');
-  push('out', `▸ indexing content … ${props.projects.length} projects`);
+  push('out', `> indexing content … ${props.projects.length} projects`);
   await wait(220);
-  await progressLine('▸ resolving assets');
-  push('out', '▸ generating previews');
+  await progressLine('> resolving assets');
+  push('out', '> generating previews');
   await wait(260);
 
   for (const index of props.projects.keys()) {
@@ -252,7 +252,7 @@ onUnmounted(() => {
         role="region"
         aria-label="Projects"
         tabindex="0"
-        class="work-scroller flex gap-5 lg:gap-6 overflow-x-auto no-scrollbar px-3 pt-3 pb-1 md:px-4 md:pt-3"
+        class="work-scroller flex gap-3 lg:gap-4 overflow-x-auto no-scrollbar px-3 pt-3 pb-1 md:px-4 md:pt-3"
         :class="{
           'snap-x snap-mandatory scroll-px-4 md:scroll-px-6': isTouchDevice,
           'is-start': !canPrev,

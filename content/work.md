@@ -3,8 +3,8 @@ title: Selected Work
 color:
   fg:
     primary: "#5ef38c"
-    secondary: "#a5e8b9"
-    tertiary: "#a5e8b9"
+    secondary: "#fff"
+    tertiary: "#fff"
   bg:
     primary: "#000000"
     secondary: "#341438"
