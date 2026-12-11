@@ -234,7 +234,7 @@ onUnmounted(() => {
         role="region"
         aria-label="Projects"
         tabindex="0"
-        class="flex gap-3 lg:gap-4 overflow-x-auto overflow-y-hidden no-scrollbar snap-x snap-mandatory pl-3 pt-3 pb-1 scroll-pl-3 md:pl-4 md:pt-3 md:scroll-pl-4"
+        class="flex gap-3 lg:gap-4 overflow-x-auto overflow-y-hidden no-scrollbar snap-x snap-mandatory pl-3 pt-5 pb-2 scroll-pl-3 md:pl-4 md:scroll-pl-4"
         @scroll="updateScroll"
         @scrollend="updateScroll"
         @keydown="onKeydown"
@@ -254,7 +254,7 @@ onUnmounted(() => {
         <div class="shrink-0 w-px -ml-px" aria-hidden="true"></div>
       </div>
 
-      <div class="flex mt-4 md:mt-6 gap-2 px-3 pb-3 md:px-4 md:pb-4 pt-2">
+      <div class="flex mt-3 md:mt-5 gap-2 px-3 pb-3 md:px-4 md:pb-4 pt-2">
         <button
           v-for="direction in [-1, 1] as const"
           :key="direction"
