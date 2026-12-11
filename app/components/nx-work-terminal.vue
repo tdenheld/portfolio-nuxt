@@ -219,10 +219,9 @@ onUnmounted(() => {
 
 <template>
   <div>
-    <div class="flex items-baseline justify-between key mb-3 lg:mb-4">
-      <p>Work — Terminal</p>
-      <p class="hidden sm:block text-fg-secondary/60 normal-case tracking-wider">
-        ~/tibor/work
+    <div class="flex items-baseline justify-end key mb-3 lg:mb-4">
+      <p class="text-fg-secondary/60 normal-case tracking-wider">
+        ~/tibor/projects
       </p>
     </div>
 

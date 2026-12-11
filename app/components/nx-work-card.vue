@@ -91,7 +91,7 @@ onBeforeUnmount(() => {
     :aria-label="project.title"
     :tabindex="state === 'generate' ? undefined : -1"
     data-work-card
-    class="relative block shrink-0 w-[clamp(13rem,19vw,22rem)] touch-manipulation transition duration-500 cursor-pointer"
+    class="relative block shrink-0 w-[clamp(13rem,18vw,21rem)] touch-manipulation transition duration-500 cursor-pointer"
     :class="{
       'pointer-events-none': state !== 'generate',
       'opacity-0 translate-y-2 blur-sm': state === 'hidden',
