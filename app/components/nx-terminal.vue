@@ -244,7 +244,11 @@ onUnmounted(() => {
 
 .terminal-screen {
   --terminal-fade: 1;
-  mask-image: linear-gradient(to bottom, rgb(0 0 0 / var(--terminal-fade)), black 45%);
+  mask-image: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / var(--terminal-fade)),
+    black 45%
+  );
   transition: --terminal-fade 1200ms var(--ease-out);
 }
 

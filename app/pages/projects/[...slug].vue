@@ -51,7 +51,6 @@ onMounted(() => {
       <nx-meta-tags
         :title="page.title"
         :description="page.description"
-        :image="page.image"
       ></nx-meta-tags>
 
       <div

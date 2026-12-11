@@ -1,6 +1,6 @@
 <template>
   <div>
-    <nx-meta-tags title="404"></nx-meta-tags>
+    <nx-meta-tags title="404" og-image="home"></nx-meta-tags>
 
     <div class="pt-48 lg:pt-72 px-contain">
       <div class="grid justify-center text-center">
