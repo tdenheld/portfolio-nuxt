@@ -1,13 +1,13 @@
 <script setup>
 const siteTitle = 'Tibor den Held';
-const subtitle = 'Design Engineer & Creative Developer';
+const subtitle = 'AI-powered Design Engineer';
 
 const props = defineProps({
   title: String,
   description: {
     type: String,
     default:
-      'Tibor crafts scalable and accessible experiences. He specializes in design systems, product design and engineering.',
+      'Tibor crafts scalable and accessible experiences. He specializes in agentic design systems, product design and engineering.',
   },
   // Name of a screenshot in /og made by scripts/og-images.mjs. Defaults to the current page.
   ogImage: String,
@@ -27,7 +27,7 @@ const getOgImageName = () => {
 const image = `${requestUrl.origin}/og/${props.ogImage ?? getOgImageName()}.jpg?v=${buildId}`;
 
 const getTitle = () => {
-  return props.title ? `${props.title} – ${siteTitle}` : `${siteTitle} – ${subtitle}`;
+  return props.title ? `${props.title} | ${siteTitle}` : `${siteTitle} | ${subtitle}`;
 };
 
 useHead({

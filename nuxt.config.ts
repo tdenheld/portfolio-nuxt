@@ -24,7 +24,7 @@ export default defineNuxtConfig({
         lang: 'en',
       },
 
-      title: 'Tibor den Held – Design Engineer & Creative Developer',
+      title: 'Tibor den Held | AI-powered Design Engineer',
 
       meta: [
         {
