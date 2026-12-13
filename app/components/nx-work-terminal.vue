@@ -10,15 +10,17 @@ const props = defineProps<{
 }>();
 
 // Higher is faster: 2 runs twice as fast, 0.5 half as fast.
-const SPEED = 1.8;
+const SPEED = 2.4;
+
 // Replays the boot faster when coming back to the page.
-const REVISIT_SPEED = 3;
-// Waits for the preloader on the first visit.
-const START_DELAY = 900;
+const REVISIT_SPEED = 3.5;
+
+// Waits for the preloader when the page is opened or refreshed.
+const START_DELAY = 800;
 const BAR_WIDTH = 12;
 const LOG_LINES = 5;
 
-const refresh = useState('refresh');
+const isPreloaderDone = useState('preloaderDone', () => false);
 const hasBooted = useState('workBooted', () => false);
 
 const lines = ref<Line[]>([]);
@@ -76,7 +78,7 @@ const progressLine = async (label: string) => {
 
 const boot = async () => {
   // The start delay isn't sped up, because it waits for the preloader.
-  await wait((refresh.value ? START_DELAY : 150) * speed);
+  await wait((isPreloaderDone.value ? 150 : START_DELAY) * speed);
 
   await typeCommand('tibor work --list --render');
   push('out', `> indexing content … ${props.projects.length} projects`);

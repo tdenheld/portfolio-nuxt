@@ -2,10 +2,13 @@
 import svgLogo from '../assets/images/logo.svg?component';
 
 const isLoading = ref(true);
+// Tells pages whether they load behind the preloader or after a navigation.
+const isPreloaderDone = useState('preloaderDone', () => false);
 
 onMounted(() => {
   setTimeout(() => {
     isLoading.value = false;
+    isPreloaderDone.value = true;
   }, 1000);
 });
 </script>
