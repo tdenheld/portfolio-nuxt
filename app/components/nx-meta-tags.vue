@@ -27,7 +27,7 @@ const getOgImageName = () => {
 const image = `${requestUrl.origin}/og/${props.ogImage ?? getOgImageName()}.jpg?v=${buildId}`;
 
 const getTitle = () => {
-  return props.title ? `${props.title} | ${siteTitle}` : `${siteTitle} | ${subtitle}`;
+  return props.title ? `${props.title} — ${siteTitle}` : `${siteTitle} — ${subtitle}`;
 };
 
 useHead({

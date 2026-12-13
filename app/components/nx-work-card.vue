@@ -91,7 +91,7 @@ onBeforeUnmount(() => {
     :aria-label="project.title"
     :tabindex="state === 'generate' ? undefined : -1"
     data-work-card
-    class="relative block shrink-0 w-[clamp(16rem,19vw,22rem)] touch-manipulation transition duration-500 cursor-pointer"
+    class="group relative block shrink-0 w-[clamp(16rem,19vw,22rem)] touch-manipulation transition duration-500 cursor-pointer"
     :class="{
       'pointer-events-none': state !== 'generate',
       'opacity-0 translate-y-2 blur-sm': state === 'hidden',
@@ -115,7 +115,9 @@ onBeforeUnmount(() => {
         aria-hidden="true"
         class="pointer-events-none absolute inset-0 rounded-lg border transition duration-500"
         :class="
-          progress < 1 ? 'border-dashed border-fg-primary/35' : 'border-fg-primary/10'
+          progress < 1
+            ? 'border-dashed border-fg-primary/35'
+            : 'border-fg-primary/10 group-hover:border-dashed group-hover:border-fg-primary/70'
         "
       ></div>
 

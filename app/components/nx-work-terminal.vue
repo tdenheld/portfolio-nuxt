@@ -231,12 +231,14 @@ onUnmounted(() => {
         </p>
       </div>
 
+      <!-- The mask hides the edge of a scrolled-past card, which Safari can round
+           into a 1px line along the left side. -->
       <div
         ref="scroller"
         role="region"
         aria-label="Projects"
         tabindex="0"
-        class="flex gap-3 lg:gap-4 overflow-x-auto overflow-y-hidden no-scrollbar snap-x snap-mandatory pl-3 pt-5 pb-2 scroll-pl-3 md:pl-4 md:scroll-pl-4"
+        class="flex gap-3 lg:gap-4 overflow-x-auto overflow-y-hidden no-scrollbar snap-x snap-mandatory pl-3 pt-5 pb-2 scroll-pl-3 md:pl-4 md:scroll-pl-4 [mask-image:linear-gradient(to_right,transparent_2px,black_2px)]"
         @scroll="updateScroll"
         @scrollend="updateScroll"
         @keydown="onKeydown"
