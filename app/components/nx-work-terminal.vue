@@ -258,7 +258,7 @@ onUnmounted(() => {
         <div class="shrink-0 w-px -ml-px" aria-hidden="true"></div>
       </div>
 
-      <div class="flex mt-3 md:mt-5 gap-2 px-3 pb-3 md:px-4 md:pb-4 pt-2">
+      <div class="flex justify-end mt-3 md:mt-5 gap-2 px-3 pb-3 md:px-4 md:pb-4 pt-2">
         <button
           v-for="direction in [-1, 1] as const"
           :key="direction"
