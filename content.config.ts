@@ -70,6 +70,7 @@ export default defineContentConfig({
         descriptionShort: z.string(),
         highlights: z.array(highlightSchema),
         image: z.string(),
+        imageDark: z.string().optional(),
         visit: z.string(),
         color: colorSchema,
         items: z.array(projectItemSchema),

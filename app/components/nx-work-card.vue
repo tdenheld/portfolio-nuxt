@@ -100,7 +100,7 @@ onBeforeUnmount(() => {
   >
     <div class="relative aspect-video overflow-hidden rounded-lg">
       <nx-image
-        :src="project.image"
+        :src="project.imageDark ?? project.image"
         :srcset="[320, 480, 640, 960]"
         sizes="(min-width: 61.25rem) 22rem, 14rem"
         :lazy="false"
@@ -117,7 +117,7 @@ onBeforeUnmount(() => {
         :class="
           progress < 1
             ? 'border-dashed border-fg-primary/35'
-            : 'border-fg-primary/10 group-hover:border-dashed group-hover:border-fg-primary/70'
+            : 'border-fg-primary/20 group-hover:border-dashed group-hover:border-fg-primary/70'
         "
       ></div>
 
