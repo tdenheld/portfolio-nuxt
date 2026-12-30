@@ -68,6 +68,21 @@ usePageColor(() => page?.color);
           >
             <div class="relative space-y-12">
               <div
+                v-if="page.currently"
+                class="mb-12 md:mb-14 blur-sm"
+                data-reveal
+                data-reveal-trigger
+              >
+                <h2 class="eyebrow">Currently</h2>
+
+                <p
+                  class="mt-3 pr-16 md:pr-32 max-w-[48ch] text-fg-secondary text-sm"
+                >
+                  {{ page.currently }}
+                </p>
+              </div>
+
+              <div
                 v-for="entry in page.data"
                 :key="entry.title"
                 class="blur-sm"

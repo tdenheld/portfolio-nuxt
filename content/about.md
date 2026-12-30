@@ -28,14 +28,17 @@ data:
       - Emerce
   - title: Expertise
     items:
-      - Design Systems & Strategy
-      - Front-end Engineering & Architecture
-      - Product Design  
-      - Creative Coding
-      - UX/UI
-      - Branding
-      - Motion Design
+      - Agentic Design Systems
+      - AI Engineering (MCP, skills)
+      - Front-end Architecture
+      - Design Tokens
+      - Accessibility
+      - Product Design
       - Prototyping
+      - Creative Coding
+      - Motion Design
+
+currently: "Setting up the agentic design system at Dutch Railways: skills, plugins and an MCP server that let AI agents build with our components and tokens instead of guessing. Also bringing designers into the codebase, so they can design with the real product."
 
 experience:
   - title: Dutch Railways

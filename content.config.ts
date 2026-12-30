@@ -49,6 +49,7 @@ export default defineContentConfig({
         data: z
           .array(z.object({ title: z.string(), items: z.array(z.string()) }))
           .optional(),
+        currently: z.string().optional(),
         experience: z
           .array(
             z.object({
